@@ -11,6 +11,7 @@ from typing import Optional, Dict, Any, List
 
 from .connection import get_conn, _now
 from .resources import get_resource
+from .tuning import apply_review_outcome
 
 
 def list_review_queue(
@@ -118,14 +119,20 @@ def process_review_decision(
         if not row:
             return None
 
-        return {
-            "decision_id": dec_id,
-            "interception_id": interception_id,
-            "status": new_status,
-            "decision": decision,
-            "reviewer_notes": reviewer_notes,
-            "reviewed_at": now,
-        }
+    # Closed loop: a rejected finding is a false positive, an approved one a confirmed threat.
+    outcome = {"reject": "false_positive", "approve": "true_positive"}.get(decision)
+    tuned = apply_review_outcome(interception_id, outcome) if outcome else []
+
+    return {
+        "decision_id": dec_id,
+        "interception_id": interception_id,
+        "status": new_status,
+        "decision": decision,
+        "reviewer_notes": reviewer_notes,
+        "reviewed_at": now,
+        "auto_tune_applied": bool(tuned),
+        "threshold_adjustments": tuned,
+    }
 
 
 def get_trustworthiness_metrics(tenant_id: Optional[str] = "ankur-tenant-1") -> Dict[str, Any]:

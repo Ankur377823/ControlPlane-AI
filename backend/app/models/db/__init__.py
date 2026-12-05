@@ -55,6 +55,12 @@ from .reviews import (
     process_review_decision,
     get_trustworthiness_metrics,
 )
+from .tuning import (
+    apply_review_outcome,
+    list_threshold_adjustments,
+    load_threshold_adjustments,
+    sync_threshold_adjustments,
+)
 from .tokens import (
     generate_token,
     list_tokens,

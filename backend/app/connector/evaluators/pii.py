@@ -236,6 +236,25 @@ _ENTROPY_KEY_PATTERN = re.compile(
 )
 
 
+# Standalone tokens that might be an unlabelled secret. Tokens glued to a URL path or
+# file extension are excluded by the lookarounds.
+_HIGH_ENTROPY_CANDIDATE = re.compile(r"(?<![A-Za-z0-9_\-+/=.])[A-Za-z0-9_\-+/=]{20,}(?![A-Za-z0-9_\-+/=])")
+
+# Natural language sits around 3.5-4.0 bits per character and hex tops out at 4.0,
+# so 4.2 isolates random base62/base64 material such as keys and tokens.
+ENTROPY_SECRET_THRESHOLD = 4.2
+ENTROPY_SECRET_MIN_LENGTH = 20
+
+
+def is_high_entropy_secret(token: str) -> bool:
+    """True when a token is long, mixes letters and digits, and is too random to be prose."""
+    if len(token) < ENTROPY_SECRET_MIN_LENGTH:
+        return False
+    if not (any(c.isdigit() for c in token) and any(c.isalpha() for c in token)):
+        return False
+    return calculate_shannon_entropy(token) >= ENTROPY_SECRET_THRESHOLD
+
+
 class PIIResult(NamedTuple):
     has_pii: bool
     sanitized_text: str
@@ -308,6 +327,25 @@ def scan_and_redact_pii(text: str | None, sensitivity: str = "high", action: str
             })
             replacement = "<API_KEY>" if action == "mask" else "[REDACTED_API_KEY]"
             spans_to_replace.append((start, end, secret_val, replacement))
+
+    # 4. Shannon-Entropy Scanner: unlabelled secrets no signature recognises
+    for match in _HIGH_ENTROPY_CANDIDATE.finditer(text):
+        start, end = match.span()
+        if any(start < s_end and s_start < end for s_start, s_end, _, _ in spans_to_replace):
+            continue  # already covered by a signature, card or key-assignment match
+        token = match.group(0)
+        if is_high_entropy_secret(token):
+            detected_types.add("HIGH_ENTROPY_SECRET")
+            findings.append({
+                "entity_type": "HIGH_ENTROPY_SECRET",
+                "start": start,
+                "end": end,
+                "score": 0.85,
+                "text": token,
+                "entropy": round(calculate_shannon_entropy(token), 2),
+            })
+            replacement = "<HIGH_ENTROPY_SECRET>" if action == "mask" else "[REDACTED_HIGH_ENTROPY_SECRET]"
+            spans_to_replace.append((start, end, token, replacement))
 
     # Sort spans in reverse order to replace cleanly from back to front
     spans_to_replace.sort(key=lambda s: s[0], reverse=True)

@@ -488,4 +488,7 @@ def record_feedback(finding_id: str, feedback_type: str, notes: Optional[str] = 
             )
         except Exception:
             pass
-    return {"feedback_id": feedback_id, "auto_tune_applied": True}
+
+    from .tuning import apply_review_outcome
+    tuned = apply_review_outcome(finding_id, feedback_type)
+    return {"feedback_id": feedback_id, "auto_tune_applied": bool(tuned), "threshold_adjustments": tuned}

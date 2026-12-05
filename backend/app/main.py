@@ -45,6 +45,12 @@ from .routes.scan import router as scan_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    # Load reviewer-tuned detection thresholds into the vector engine.
+    try:
+        from .models.db import sync_threshold_adjustments
+        sync_threshold_adjustments()
+    except Exception:
+        pass
     yield
 
 

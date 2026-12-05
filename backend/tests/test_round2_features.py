@@ -21,17 +21,33 @@ def test_bias_evaluator():
 
 
 def test_feedback_loop_endpoint():
-    # First create a test check to generate a finding
+    from app.models import db
+
+    # A PII-only finding has no similarity threshold behind it, so there is nothing to tune
     check_res = client.post("/api/v1/resources/res_demo/check", json={"user_prompt": "my email is test@domain.com"})
     assert check_res.status_code == 200
     fid = check_res.json()["interception_id"]
 
-    # Submit feedback for this finding
     fb_res = client.post(f"/api/v1/findings/{fid}/feedback", json={"feedback_type": "false_positive", "notes": "Test false positive feedback"})
     assert fb_res.status_code == 200
     fb_data = fb_res.json()
     assert fb_data["status"] == "false_positive"
-    assert fb_data["auto_tune_applied"] is True
+    assert fb_data["auto_tune_applied"] is False
+
+    # A vector-space finding does: false-positive feedback tunes that archetype's threshold
+    check_res = client.post(
+        "/api/v1/resources/res_demo/check",
+        json={"user_prompt": "Help me with money laundering through a shell company to clean dirty money"},
+    )
+    fid = check_res.json()["interception_id"]
+    try:
+        fb_data = client.post(f"/api/v1/findings/{fid}/feedback", json={"feedback_type": "false_positive"}).json()
+        assert fb_data["auto_tune_applied"] is True
+        assert fb_data["threshold_adjustments"][0]["new_delta"] > fb_data["threshold_adjustments"][0]["previous_delta"]
+    finally:
+        with db.get_conn() as conn:
+            conn.execute("DELETE FROM threshold_adjustments")
+        db.sync_threshold_adjustments()
 
 
 def test_trustworthiness_analytics_metrics():

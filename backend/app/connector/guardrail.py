@@ -15,12 +15,13 @@ from __future__ import annotations
 import logging
 import re
 import time
+import urllib.parse
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("controlplane.guardrail")
 
 from .evaluators.action_risk import evaluate_agent_action_risk
-from .evaluators.ai_judge import evaluate_with_ai_judge, is_ambiguous_case
+from .evaluators.ai_judge import evaluate_with_ai_judge, is_ambiguous_case, llm_judge_configured
 from .evaluators.bias_safety import scan_bias_and_toxicity
 from .evaluators.cost import analyze_cost
 from .evaluators.grounding import evaluate_grounding
@@ -183,6 +184,8 @@ class ControlPlaneGuardrail:
                 "location": "user_prompt",
                 "snippet": f"Cosine Similarity: {vector_res.centroid_similarity:.2f}",
                 "description": vector_res.explanation,
+                "threat_centroid": vector_res.sub_centroid,
+                "framework": vector_res.framework,
             })
 
         # ------------------------------------------------------------------
@@ -352,14 +355,21 @@ class ControlPlaneGuardrail:
         # ------------------------------------------------------------------
         ai_judge_verdict = None
         norm_risk = turn_risk_score / 100.0
-        if is_ambiguous_case(norm_risk) and use_case in ("decision_support", "high_risk"):
-            judge_res = evaluate_with_ai_judge(user_prompt, raw_response)
+        # Two borderline cases reach the judge:
+        #   a) the turn risk score sits in the ambiguous band on a high-stakes policy
+        #   b) the deterministic tiers found nothing, but the prompt landed just under a
+        #      threat-centroid threshold. Only escalated when a real LLM is configured.
+        ambiguous_score = is_ambiguous_case(norm_risk) and use_case in ("decision_support", "high_risk")
+        near_miss_vector = vector_res.is_borderline and not risk_findings and llm_judge_configured()
+        if ambiguous_score or near_miss_vector:
+            # The judge only ever sees PII-redacted text.
+            judge_res = evaluate_with_ai_judge(sanitized_prompt, sanitized_response)
             ai_judge_verdict = judge_res
             if judge_res["violation_detected"]:
                 triggered_rules.append(f"AI Judge Flag: {judge_res['rationale'][:50]}")
                 risk_findings.append({
                     "type": "AI_JUDGE_POLICY_FLAG",
-                    "severity": "HIGH",
+                    "severity": "CRITICAL" if judge_res["verdict"] == "BLOCK" else "HIGH",
                     "location": "semantic_evaluation",
                     "snippet": judge_res["rationale"],
                     "description": f"Secondary AI Judge detected borderline policy violation with {int(judge_res['confidence']*100)}% confidence.",
@@ -400,6 +410,14 @@ class ControlPlaneGuardrail:
             action = multi_turn_eval["escalation_action"]
         elif has_custom_mask and not has_custom_block:
             action = "MASK"
+        elif (
+            ai_judge_verdict
+            and ai_judge_verdict.get("judge_source") == "llm"
+            and ai_judge_verdict.get("verdict") == "FLAG"
+            and not has_pii
+        ):
+            # An LLM-flagged borderline case goes to the human review queue.
+            action = "CONFIRM_REQUIRED"
         elif has_pii and (sanitized_prompt != user_prompt):
             if enf_mode in ("mask", "redact"):
                 action = "MASK"

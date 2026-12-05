@@ -114,9 +114,20 @@ def submit_finding_feedback(finding_id: str, payload: FeedbackRequest):
         "finding_id": finding_id,
         "status": new_status,
         "feedback_type": payload.feedback_type,
-        "auto_tune_applied": res.get("auto_tune_applied", True),
-        "message": f"Feedback '{payload.feedback_type}' logged. Auto-tuned policy thresholds."
+        "auto_tune_applied": res.get("auto_tune_applied", False),
+        "threshold_adjustments": res.get("threshold_adjustments", []),
+        "message": (
+            f"Feedback '{payload.feedback_type}' logged. Auto-tuned policy thresholds."
+            if res.get("auto_tune_applied")
+            else f"Feedback '{payload.feedback_type}' logged."
+        ),
     }
+
+
+@router.get("/analytics/threshold-tuning")
+def get_threshold_tuning():
+    """Current learned threshold adjustment per threat archetype."""
+    return db.list_threshold_adjustments()
 
 
 @router.get("/analytics/trustworthiness")

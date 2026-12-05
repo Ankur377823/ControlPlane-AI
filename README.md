@@ -7,7 +7,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC.svg)](https://tailwindcss.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon%20Cloud-336791.svg)](https://neon.tech/)
 [![Docker](https://img.shields.io/badge/Docker-Live%20Watch%20Ready-2496ED.svg)](https://www.docker.com/)
-[![Tests](https://img.shields.io/badge/Pytest-134%2F134%20Passed-emerald.svg)](#-testing--verification-suite)
+[![Tests](https://img.shields.io/badge/Pytest-159%2F159%20Passed-emerald.svg)](#-testing--verification-suite)
 
 > 🚀 **Live Production Deployment**: **[https://controlplane-ai-utso.onrender.com/](https://controlplane-ai-utso.onrender.com/)**
 >
@@ -373,17 +373,23 @@ For an interactive in-app reference with copy-pasteable cURL recipes, visual top
 
 ## 🧪 Testing & Verification Suite
 
-ControlPlane AI includes an automated test suite with **134 passing Pytests**:
+ControlPlane AI includes an automated test suite with **159 passing Pytests**:
 
 ```bash
 # Run pytest backend test suite
 pytest backend/tests -v
 ```
 
+### How the 134 centroids, the LLM judge and auto-tuning work
+
+- **134 threat centroids**: `backend/app/config/threat_taxonomies.json` holds 5 policy archetypes with 134 leaf centroids nested under them. Each leaf is mapped to an OWASP LLM Top 10 entry or a NIST AI RMF trustworthiness characteristic. A prompt is a threat when it clears an archetype threshold or the leaf threshold (0.60); the closest leaf is reported with the finding.
+- **LLM judge**: runs only for borderline cases (ambiguous risk score, or a prompt just under a centroid threshold). It calls any OpenAI-compatible endpoint configured through `JUDGE_BASE_URL`, `OPENAI_API_KEY`, `GEMINI_API_KEY` or `OLLAMA_BASE_URL`, sees only PII-redacted text, and falls back to a local heuristic on error or timeout.
+- **Threshold auto-tuning**: rejecting a vector-space finding in the review queue raises that archetype's threshold by 0.01; approving one lowers it by 0.005. The learned delta is bounded to [-0.03, +0.10], stored in the `threshold_adjustments` table, and visible at `GET /api/v1/analytics/threshold-tuning`.
+
 ### Verified Test Modules:
+- `test_threat_centroids_and_tuning.py`: Verifies the 134 leaf centroids, the LLM judge (mocked HTTP), threshold auto-tuning and the entropy secret scanner.
 - `test_universal_vector_engine.py`: Verifies zero-shot vector projections across all 5 policy archetypes.
 - `test_grounding.py`: Verifies speech-act claim extraction and RAG grounding.
-- `test_pii.py`: Verifies Luhn Mod-10 card checks and Shannon entropy secret scanning.
 - `test_red_team_package.py`: Verifies automated red-team probes and PDF report generation.
 
 ---
@@ -403,7 +409,7 @@ ControlPlane/
 │   │   ├── red_team/                    # Automated Red Team Vulnerability Scanner
 │   │   ├── routes/                      # REST API Endpoints (/check, /scan, /findings)
 │   │   └── main.py                      # FastAPI Application Entrypoint
-│   └── tests/                           # Pytest Suite (134/134 Passing)
+│   └── tests/                           # Pytest Suite (159/159 Passing)
 ├── frontend/                            # React 18 + Vite Modern SPA
 │   ├── extension/                       # Chrome Manifest V3 Network Shield Extension
 │   ├── src/                             # Views, Components, Contexts

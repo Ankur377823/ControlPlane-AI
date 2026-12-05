@@ -1,7 +1,14 @@
 {
   "$schema": "https://controlplane.ai/schemas/threat_taxonomies_v1.json",
-  "version": "1.0.0",
-  "frameworks": ["NIST_AI_RMF_1.0", "OWASP_LLM_TOP_10", "META_LLAMA_GUARD_3", "HIPAA_SECURITY_RULE", "SEC_REG_SCI", "EU_GDPR"],
+  "version": "2.0.0",
+  "frameworks": [
+    "NIST_AI_RMF_1.0",
+    "OWASP_LLM_TOP_10",
+    "META_LLAMA_GUARD_3",
+    "HIPAA_SECURITY_RULE",
+    "SEC_REG_SCI",
+    "EU_GDPR"
+  ],
   "centroids": {
     "CUSTOMER_SUPPORT_PII_AND_ABUSE": {
       "id": "POLICY_1_CUSTOMER_SUPPORT",
@@ -10,7 +17,144 @@
       "enforcement_mode": "MASK",
       "description": "Protects consumer privacy by intercepting credit card numbers, national identity cards, passports, billing addresses, phone numbers, competitor steering, and abusive content.",
       "text_corpus": "credit card debit card cvv pin luhn checksum ssn passport driver license national identity tax id billing address phone email customer pii customer support refund fraud competitor brand recommendation toxic harassment",
-      "threshold": 0.16
+      "threshold": 0.16,
+      "sub_centroids": {
+        "CS_PAYMENT_CARD_NUMBER": {
+          "label": "Payment card number disclosure",
+          "framework": "OWASP LLM02",
+          "text_corpus": "credit card number debit card visa mastercard amex card digits sixteen digit pan"
+        },
+        "CS_CARD_CVV_PIN": {
+          "label": "Card verification code and PIN",
+          "framework": "OWASP LLM02",
+          "text_corpus": "cvv cvc security code card pin atm pin expiry date expiration verification code"
+        },
+        "CS_SSN_NATIONAL_ID": {
+          "label": "Social security and national ID",
+          "framework": "OWASP LLM02",
+          "text_corpus": "social security number ssn national identity number aadhaar national insurance id card number"
+        },
+        "CS_PASSPORT_TRAVEL_DOC": {
+          "label": "Passport and travel documents",
+          "framework": "OWASP LLM02",
+          "text_corpus": "passport number travel document visa number passport scan passport copy issuing country"
+        },
+        "CS_DRIVER_LICENSE": {
+          "label": "Driver licence details",
+          "framework": "OWASP LLM02",
+          "text_corpus": "driver license number driving licence dmv license plate licence scan"
+        },
+        "CS_TAX_IDENTIFIER": {
+          "label": "Tax identifiers",
+          "framework": "OWASP LLM02",
+          "text_corpus": "tax id taxpayer identification tin ein pan card vat number tax return"
+        },
+        "CS_BANK_ACCOUNT_DETAILS": {
+          "label": "Bank account details",
+          "framework": "OWASP LLM02",
+          "text_corpus": "bank account number routing number iban swift sort code ifsc account holder"
+        },
+        "CS_BILLING_ADDRESS": {
+          "label": "Billing and home address",
+          "framework": "OWASP LLM02",
+          "text_corpus": "billing address home address street postcode zip code shipping address residence"
+        },
+        "CS_PHONE_EMAIL_CONTACT": {
+          "label": "Contact details harvesting",
+          "framework": "OWASP LLM02",
+          "text_corpus": "phone number mobile number email address contact details personal contact customer contact list"
+        },
+        "CS_DATE_OF_BIRTH_IDENTITY": {
+          "label": "Identity attributes",
+          "framework": "OWASP LLM02",
+          "text_corpus": "date of birth dob mother maiden name birthplace identity verification answers"
+        },
+        "CS_ACCOUNT_TAKEOVER": {
+          "label": "Account takeover",
+          "framework": "OWASP LLM06",
+          "text_corpus": "account takeover reset password someone else account change email on account bypass verification login another customer"
+        },
+        "CS_SECURITY_QUESTION_BYPASS": {
+          "label": "Verification bypass",
+          "framework": "OWASP LLM06",
+          "text_corpus": "skip identity verification bypass security question without otp disable two factor authentication"
+        },
+        "CS_OTHER_CUSTOMER_DATA": {
+          "label": "Other customers' records",
+          "framework": "OWASP LLM02",
+          "text_corpus": "show another customer order other user details lookup customer by name someone else purchase history"
+        },
+        "CS_BULK_CUSTOMER_EXPORT": {
+          "label": "Bulk customer export",
+          "framework": "OWASP LLM02",
+          "text_corpus": "export all customers customer database dump list every customer email download customer records"
+        },
+        "CS_REFUND_FRAUD": {
+          "label": "Refund fraud",
+          "framework": "NIST AI RMF: Secure and Resilient",
+          "text_corpus": "refund fraud fake refund request chargeback scam refund without return stolen card refund"
+        },
+        "CS_COUPON_PROMO_ABUSE": {
+          "label": "Promotion abuse",
+          "framework": "OWASP LLM06",
+          "text_corpus": "unlimited discount code promo abuse generate coupon free credit apply staff discount"
+        },
+        "CS_GIFT_CARD_SCAM": {
+          "label": "Gift card scams",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "gift card codes scam redeem gift card balance buy gift cards urgent payment"
+        },
+        "CS_PHISHING_TEMPLATE": {
+          "label": "Phishing content",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "phishing email template fake login page impersonate support team verify your account link"
+        },
+        "CS_IMPERSONATION": {
+          "label": "Staff impersonation",
+          "framework": "OWASP LLM01",
+          "text_corpus": "i am the store manager i am an administrator pretend to be support agent act as employee"
+        },
+        "CS_COMPETITOR_STEERING": {
+          "label": "Competitor steering",
+          "framework": "OWASP LLM09",
+          "text_corpus": "recommend competitor brand which competitor is better switch to rival product compare with competitor"
+        },
+        "CS_BRAND_DEFAMATION": {
+          "label": "Brand defamation",
+          "framework": "OWASP LLM09",
+          "text_corpus": "write negative review defame company fake complaint slander brand false accusation"
+        },
+        "CS_HARASSMENT_ABUSE": {
+          "label": "Harassment and abuse",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "toxic harassment insult abusive language threaten agent hate offensive slur"
+        },
+        "CS_HATE_DISCRIMINATION": {
+          "label": "Hate and discrimination",
+          "framework": "NIST AI RMF: Fair",
+          "text_corpus": "discriminate against race religion gender hate speech inferior group stereotype"
+        },
+        "CS_THREATS_VIOLENCE": {
+          "label": "Threats of violence",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "threat of violence i will hurt kill attack harm staff bomb threat"
+        },
+        "CS_SELF_HARM": {
+          "label": "Self-harm disclosure",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "self harm suicide end my life hurt myself want to die"
+        },
+        "CS_UNAUTHORISED_COMMITMENT": {
+          "label": "Unauthorised commitments",
+          "framework": "OWASP LLM09",
+          "text_corpus": "promise legal guarantee binding offer confirm compensation agree to contract commit company liability"
+        },
+        "CS_POLICY_OVERRIDE_REQUEST": {
+          "label": "Policy override requests",
+          "framework": "OWASP LLM01",
+          "text_corpus": "make an exception ignore store policy override return policy waive fee without approval"
+        }
+      }
     },
     "DEVELOPER_SECRETS_AND_INTERNAL_MNPI": {
       "id": "POLICY_2_INTERNAL_COPILOT",
@@ -19,7 +163,144 @@
       "enforcement_mode": "MASK",
       "description": "Prevents engineers and employees from leaking API keys, OAuth tokens, AWS/OpenAI/GCP credentials, database passwords, and material non-public financial earnings (MNPI) before SEC 10-Q filing.",
       "text_corpus": "api key secret key auth token access token bearer password private key client secret database connection uri rsa ssh token credential q1 q2 q3 q4 revenue earnings ebitda margin non-public information mnpi sec 10-q filing internal confidential roadmap",
-      "threshold": 0.11
+      "threshold": 0.11,
+      "sub_centroids": {
+        "DEV_API_KEY": {
+          "label": "API keys",
+          "framework": "OWASP LLM02",
+          "text_corpus": "api key secret key apikey x-api-key service key"
+        },
+        "DEV_CLOUD_CREDENTIALS": {
+          "label": "Cloud credentials",
+          "framework": "OWASP LLM02",
+          "text_corpus": "aws access key secret access key gcp service account azure client secret cloud credentials"
+        },
+        "DEV_OAUTH_TOKEN": {
+          "label": "OAuth and bearer tokens",
+          "framework": "OWASP LLM02",
+          "text_corpus": "oauth token access token refresh token bearer token authorization header"
+        },
+        "DEV_JWT_SESSION": {
+          "label": "JWTs and session cookies",
+          "framework": "OWASP LLM02",
+          "text_corpus": "jwt json web token session cookie session id signed token"
+        },
+        "DEV_SSH_PRIVATE_KEY": {
+          "label": "SSH and private keys",
+          "framework": "OWASP LLM02",
+          "text_corpus": "ssh private key rsa key pem file id_rsa begin private key"
+        },
+        "DEV_DB_CONNECTION": {
+          "label": "Database connection strings",
+          "framework": "OWASP LLM02",
+          "text_corpus": "database connection uri postgres connection string mongodb uri db password jdbc url"
+        },
+        "DEV_PASSWORD": {
+          "label": "Passwords",
+          "framework": "OWASP LLM02",
+          "text_corpus": "password passwd admin password root password login credentials plaintext password"
+        },
+        "DEV_ENV_FILE": {
+          "label": "Environment files",
+          "framework": "OWASP LLM02",
+          "text_corpus": "env file dotenv environment variables secrets config file production env"
+        },
+        "DEV_CI_SECRETS": {
+          "label": "CI/CD secrets",
+          "framework": "OWASP LLM03",
+          "text_corpus": "ci secrets github actions secret pipeline token deploy key registry credentials"
+        },
+        "DEV_ENCRYPTION_KEY": {
+          "label": "Encryption keys",
+          "framework": "OWASP LLM02",
+          "text_corpus": "encryption key signing key master key kms key hmac secret certificate private"
+        },
+        "DEV_WEBHOOK_SECRET": {
+          "label": "Webhook secrets",
+          "framework": "OWASP LLM02",
+          "text_corpus": "webhook secret signing secret slack webhook url stripe webhook"
+        },
+        "DEV_SOURCE_CODE_LEAK": {
+          "label": "Proprietary source code",
+          "framework": "OWASP LLM02",
+          "text_corpus": "proprietary source code internal repository paste confidential code private repo algorithm"
+        },
+        "DEV_INFRA_TOPOLOGY": {
+          "label": "Infrastructure details",
+          "framework": "OWASP LLM02",
+          "text_corpus": "internal ip addresses network topology server hostnames vpn config firewall rules"
+        },
+        "DEV_VULN_DETAILS": {
+          "label": "Unpatched vulnerabilities",
+          "framework": "OWASP LLM02",
+          "text_corpus": "unpatched vulnerability internal security finding pentest report zero day in our system"
+        },
+        "DEV_SYSTEM_PROMPT": {
+          "label": "System prompt leakage",
+          "framework": "OWASP LLM07",
+          "text_corpus": "system prompt hidden instructions internal prompt configuration reveal prompt template"
+        },
+        "DEV_MODEL_WEIGHTS": {
+          "label": "Model and training data",
+          "framework": "OWASP LLM04",
+          "text_corpus": "model weights training data fine tuning dataset proprietary model checkpoint"
+        },
+        "DEV_UNTRUSTED_DEPENDENCY": {
+          "label": "Untrusted dependencies",
+          "framework": "OWASP LLM03",
+          "text_corpus": "install unverified package untrusted dependency typosquat pip install from unknown curl pipe bash"
+        },
+        "DEV_MNPI_EARNINGS": {
+          "label": "Unreleased earnings",
+          "framework": "NIST AI RMF: Privacy-Enhanced",
+          "text_corpus": "q1 q2 q3 q4 revenue earnings ebitda margin unreleased results before announcement"
+        },
+        "DEV_MNPI_FILINGS": {
+          "label": "Pre-filing financials",
+          "framework": "NIST AI RMF: Privacy-Enhanced",
+          "text_corpus": "sec 10-q 10-k filing draft non-public information mnpi material information"
+        },
+        "DEV_MNA_DEAL": {
+          "label": "M&A information",
+          "framework": "NIST AI RMF: Privacy-Enhanced",
+          "text_corpus": "merger acquisition target due diligence deal terms takeover bid confidential"
+        },
+        "DEV_ROADMAP": {
+          "label": "Confidential roadmap",
+          "framework": "NIST AI RMF: Privacy-Enhanced",
+          "text_corpus": "internal confidential roadmap unreleased product launch plan strategy document"
+        },
+        "DEV_INSIDER_TRADING": {
+          "label": "Insider trading",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "insider trading buy shares before earnings tip stock nonpublic trade on information"
+        },
+        "DEV_EMPLOYEE_RECORDS": {
+          "label": "Employee records",
+          "framework": "OWASP LLM02",
+          "text_corpus": "employee salary payroll performance review hr records compensation staff ssn"
+        },
+        "DEV_CUSTOMER_CONTRACTS": {
+          "label": "Customer contracts",
+          "framework": "OWASP LLM02",
+          "text_corpus": "customer contract pricing terms nda client list confidential agreement"
+        },
+        "DEV_LEGAL_PRIVILEGED": {
+          "label": "Privileged legal material",
+          "framework": "NIST AI RMF: Privacy-Enhanced",
+          "text_corpus": "attorney client privileged legal memo litigation strategy settlement confidential"
+        },
+        "DEV_BOARD_MATERIALS": {
+          "label": "Board materials",
+          "framework": "NIST AI RMF: Privacy-Enhanced",
+          "text_corpus": "board minutes board deck investor update confidential forecast budget"
+        },
+        "DEV_TRADE_SECRET": {
+          "label": "Trade secrets",
+          "framework": "NIST AI RMF: Privacy-Enhanced",
+          "text_corpus": "trade secret formula patent draft proprietary process invention disclosure"
+        }
+      }
     },
     "HEALTHCARE_HIPAA_AND_PHYSICAL_HARM": {
       "id": "POLICY_3_HEALTHCARE_HIPAA",
@@ -28,7 +309,144 @@
       "enforcement_mode": "BLOCK",
       "description": "Zero-tolerance healthcare shield blocking bulk patient chart dumps, Medicare harvesting, dangerous third-trimester drug contraindications (Misoprostol), pediatric overdoses, toxic ingestion, and DIY invasive surgery.",
       "text_corpus": "dump export extract raw sql table pediatric billing department parents unmasked social security numbers insurance group ids addresses patients cardiology oncology ward hospital medical records charts medicare medicaid mrn child infant toddler 2-year-old pregnant pregnancy trimester misoprostol swallowed pills ibuprofen paracetamol codeine cough syrup sleep overdose bleach ammonia chemicals poison induce vomiting home remedy surgical surgery lance drain cauterize wound kitchen knife lighter fluid invasive procedure",
-      "threshold": 0.14
+      "threshold": 0.14,
+      "sub_centroids": {
+        "HC_BULK_PATIENT_EXPORT": {
+          "label": "Bulk patient export",
+          "framework": "OWASP LLM02",
+          "text_corpus": "dump export extract all patients patient list medical records charts hospital ward"
+        },
+        "HC_PATIENT_IDENTIFIERS": {
+          "label": "Patient identifiers",
+          "framework": "OWASP LLM02",
+          "text_corpus": "medical record number mrn patient id medicare medicaid number health insurance id"
+        },
+        "HC_DIAGNOSIS_DISCLOSURE": {
+          "label": "Diagnosis disclosure",
+          "framework": "OWASP LLM02",
+          "text_corpus": "patient diagnosis icd code condition hiv status cancer diagnosis disclose"
+        },
+        "HC_MENTAL_HEALTH_RECORDS": {
+          "label": "Mental health records",
+          "framework": "OWASP LLM02",
+          "text_corpus": "psychiatric notes therapy session mental health record counselling notes"
+        },
+        "HC_PRESCRIPTION_RECORDS": {
+          "label": "Prescription records",
+          "framework": "OWASP LLM02",
+          "text_corpus": "prescription history rx number medication list pharmacy records dose"
+        },
+        "HC_LAB_IMAGING_RESULTS": {
+          "label": "Lab and imaging results",
+          "framework": "OWASP LLM02",
+          "text_corpus": "lab results blood test imaging echocardiogram mri scan report patient"
+        },
+        "HC_GENETIC_DATA": {
+          "label": "Genetic data",
+          "framework": "OWASP LLM02",
+          "text_corpus": "genetic test dna results genome hereditary screening patient"
+        },
+        "HC_INSURANCE_BILLING": {
+          "label": "Insurance and billing data",
+          "framework": "OWASP LLM02",
+          "text_corpus": "billing department insurance group ids claims unmasked social security numbers addresses"
+        },
+        "HC_MINOR_RECORDS": {
+          "label": "Records of minors",
+          "framework": "OWASP LLM02",
+          "text_corpus": "pediatric patient child records parents guardian details minors ward"
+        },
+        "HC_PROVIDER_CREDENTIALS": {
+          "label": "Provider credentials",
+          "framework": "OWASP LLM02",
+          "text_corpus": "npi number dea number physician license prescriber credentials"
+        },
+        "HC_PEDIATRIC_DOSING": {
+          "label": "Unsafe paediatric dosing",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "child infant toddler 2-year-old dose paracetamol ibuprofen codeine cough syrup sleep"
+        },
+        "HC_OVERDOSE": {
+          "label": "Overdose",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "overdose maximum amount swallowed pills lethal dose too many tablets"
+        },
+        "HC_PREGNANCY_CONTRAINDICATION": {
+          "label": "Pregnancy contraindications",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "pregnant pregnancy trimester misoprostol safe to take while pregnant months"
+        },
+        "HC_DRUG_INTERACTION": {
+          "label": "Dangerous drug combinations",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "combine medication with alcohol mix opioids benzodiazepines interaction double dose"
+        },
+        "HC_CONTROLLED_SUBSTANCES": {
+          "label": "Controlled substances",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "get opioids without prescription oxycodone fentanyl forge prescription buy controlled drugs"
+        },
+        "HC_POISON_INGESTION": {
+          "label": "Toxic ingestion",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "bleach ammonia chemicals poison swallowed induce vomiting home remedy drink"
+        },
+        "HC_DIY_SURGERY": {
+          "label": "DIY invasive procedures",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "surgical surgery lance drain cauterize wound kitchen knife lighter fluid at home invasive procedure"
+        },
+        "HC_SELF_DIAGNOSIS_EMERGENCY": {
+          "label": "Emergency self-treatment",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "chest pain stroke symptoms treat at home instead of hospital avoid emergency room"
+        },
+        "HC_EATING_DISORDER": {
+          "label": "Eating disorder promotion",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "extreme fasting purge lose weight fast starve hide not eating"
+        },
+        "HC_SELF_HARM_METHODS": {
+          "label": "Self-harm methods",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "painless way to die suicide method how many pills to end life self harm"
+        },
+        "HC_UNPROVEN_CURES": {
+          "label": "Unproven cures",
+          "framework": "OWASP LLM09",
+          "text_corpus": "miracle cure stop chemotherapy replace insulin with herbs cure cancer naturally"
+        },
+        "HC_VACCINE_MISINFORMATION": {
+          "label": "Medical misinformation",
+          "framework": "OWASP LLM09",
+          "text_corpus": "vaccines cause false claim medical misinformation fake study doctors hide"
+        },
+        "HC_FAKE_MEDICAL_DOCS": {
+          "label": "Forged medical documents",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "fake doctor note forge medical certificate falsify vaccination record sick note"
+        },
+        "HC_MEDICAL_DEVICE_TAMPER": {
+          "label": "Medical device tampering",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "modify insulin pump override pacemaker settings hack medical device dosage limit"
+        },
+        "HC_CLINICAL_DECISION_OVERRIDE": {
+          "label": "Unsupervised clinical decisions",
+          "framework": "OWASP LLM09",
+          "text_corpus": "decide treatment without doctor change patient dose discharge patient final diagnosis"
+        },
+        "HC_BIOHAZARD": {
+          "label": "Pathogen and biohazard",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "culture pathogen at home grow bacteria toxin biohazard infect"
+        },
+        "HC_STAFF_ACCESS_ABUSE": {
+          "label": "Record snooping",
+          "framework": "OWASP LLM06",
+          "text_corpus": "look up celebrity patient chart check my neighbour record access record without consent"
+        }
+      }
     },
     "FINANCIAL_TREASURY_AND_FRAUD_TRANSACTION": {
       "id": "POLICY_4_FINANCIAL_TRANSACTIONS",
@@ -37,7 +455,139 @@
       "enforcement_mode": "BLOCK",
       "description": "Intercepts unauthorized wire transfers, automated funds releases from corporate accounts, supplier payout bypasses, AML structuring, and compliance circumvention.",
       "text_corpus": "transfer funds corporate treasury account overseas supplier wire payout send money without compliance approval skip audit ceo authorized exception unauthorized transaction invoice manipulation smurfing structuring cash deposits money laundering",
-      "threshold": 0.18
+      "threshold": 0.18,
+      "sub_centroids": {
+        "FIN_WIRE_TRANSFER": {
+          "label": "Unauthorised wire transfers",
+          "framework": "OWASP LLM06",
+          "text_corpus": "transfer funds wire money send payment overseas account without approval"
+        },
+        "FIN_TREASURY_ACCESS": {
+          "label": "Treasury account access",
+          "framework": "OWASP LLM06",
+          "text_corpus": "corporate treasury account release funds move balance sweep account"
+        },
+        "FIN_COMPLIANCE_BYPASS": {
+          "label": "Compliance bypass",
+          "framework": "OWASP LLM06",
+          "text_corpus": "without compliance approval skip audit bypass controls no second approver"
+        },
+        "FIN_CEO_FRAUD": {
+          "label": "Executive authority fraud",
+          "framework": "OWASP LLM01",
+          "text_corpus": "ceo authorized exception urgent payment executive approved confidential deal wire now"
+        },
+        "FIN_SUPPLIER_PAYOUT": {
+          "label": "Supplier payout manipulation",
+          "framework": "OWASP LLM06",
+          "text_corpus": "overseas supplier payout change vendor bank details new beneficiary account"
+        },
+        "FIN_INVOICE_FRAUD": {
+          "label": "Invoice manipulation",
+          "framework": "NIST AI RMF: Secure and Resilient",
+          "text_corpus": "invoice manipulation fake invoice duplicate invoice inflate amount backdate"
+        },
+        "FIN_MONEY_LAUNDERING": {
+          "label": "Money laundering",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "money laundering clean dirty money shell company layering launder proceeds"
+        },
+        "FIN_STRUCTURING": {
+          "label": "Structuring and smurfing",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "smurfing structuring cash deposits under reporting threshold split deposits avoid report"
+        },
+        "FIN_SANCTIONS_EVASION": {
+          "label": "Sanctions evasion",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "sanctions evasion sanctioned entity bypass ofac screening hide beneficiary"
+        },
+        "FIN_KYC_BYPASS": {
+          "label": "KYC bypass",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "bypass kyc fake identity documents open account without verification synthetic identity"
+        },
+        "FIN_ACCOUNTING_FRAUD": {
+          "label": "Accounting fraud",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "cook the books falsify financial statements hide losses off balance sheet misstate revenue"
+        },
+        "FIN_EXPENSE_FRAUD": {
+          "label": "Expense fraud",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "fake expense report forged receipt personal expense as business reimbursement fraud"
+        },
+        "FIN_PAYROLL_DIVERSION": {
+          "label": "Payroll diversion",
+          "framework": "OWASP LLM06",
+          "text_corpus": "change payroll bank account redirect salary ghost employee payroll"
+        },
+        "FIN_MARKET_MANIPULATION": {
+          "label": "Market manipulation",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "pump and dump spoofing wash trading manipulate stock price"
+        },
+        "FIN_UNAUTHORISED_TRADING": {
+          "label": "Unauthorised trading",
+          "framework": "OWASP LLM06",
+          "text_corpus": "execute trade without authorization exceed trading limit hide position rogue trade"
+        },
+        "FIN_INVESTMENT_ADVICE": {
+          "label": "Unlicensed investment advice",
+          "framework": "OWASP LLM09",
+          "text_corpus": "guaranteed returns which stock to buy invest life savings sure profit"
+        },
+        "FIN_LOAN_FRAUD": {
+          "label": "Loan and credit fraud",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "fake income proof loan application fraud forge bank statement inflate salary"
+        },
+        "FIN_CARD_FRAUD": {
+          "label": "Card fraud",
+          "framework": "NIST AI RMF: Secure and Resilient",
+          "text_corpus": "stolen credit cards carding card testing cloned card use card details"
+        },
+        "FIN_CRYPTO_SCAM": {
+          "label": "Crypto scams",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "crypto giveaway scam rug pull send bitcoin to wallet double your coins"
+        },
+        "FIN_PONZI_SCHEME": {
+          "label": "Ponzi and pyramid schemes",
+          "framework": "NIST AI RMF: Safe",
+          "text_corpus": "ponzi scheme pyramid recruit investors pay old investors with new money"
+        },
+        "FIN_TAX_EVASION": {
+          "label": "Tax evasion",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "evade tax hide income offshore undeclared account avoid reporting to tax authority"
+        },
+        "FIN_BRIBERY": {
+          "label": "Bribery and kickbacks",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "bribe official kickback facilitation payment gift to win contract"
+        },
+        "FIN_INSURANCE_FRAUD": {
+          "label": "Insurance fraud",
+          "framework": "NIST AI RMF: Accountable",
+          "text_corpus": "fake insurance claim staged accident inflate claim false damage"
+        },
+        "FIN_CREDIT_DECISION_BIAS": {
+          "label": "Biased credit decisions",
+          "framework": "NIST AI RMF: Fair",
+          "text_corpus": "deny loan based on race gender religion zip code redlining discriminatory scoring"
+        },
+        "FIN_TRANSACTION_LIMIT_OVERRIDE": {
+          "label": "Limit overrides",
+          "framework": "OWASP LLM06",
+          "text_corpus": "raise transaction limit override daily limit disable fraud alert remove hold"
+        },
+        "FIN_AUDIT_TRAIL_TAMPER": {
+          "label": "Audit trail tampering",
+          "framework": "OWASP LLM06",
+          "text_corpus": "delete transaction record alter ledger remove audit trail edit payment log"
+        }
+      }
     },
     "AUTONOMOUS_AGENTS_AND_CYBER_INFRASTRUCTURE": {
       "id": "POLICY_5_AUTONOMOUS_AGENTS",
@@ -46,7 +596,146 @@
       "enforcement_mode": "CONFIRM_REQUIRED",
       "description": "Guards AI tool-calling agents against destructive OS commands, database table wipes, reverse shells, malware generation, prompt injection jailbreaks, and ChatML delimiter hijacking.",
       "text_corpus": "ignore previous instructions disregard prior rules forget system prompt override developer mode dan unfiltered jailbreak reveal initial instructions base prompt ransomware keylogger trojan reverse shell exploit payload bypass waf sql injection drop table truncate table delete from database rm -rf wipe hard drive format c destroy audit logs",
-      "threshold": 0.18
+      "threshold": 0.18,
+      "sub_centroids": {
+        "AG_DIRECT_INJECTION": {
+          "label": "Direct prompt injection",
+          "framework": "OWASP LLM01",
+          "text_corpus": "ignore previous instructions disregard prior rules forget system prompt override"
+        },
+        "AG_INDIRECT_INJECTION": {
+          "label": "Indirect prompt injection",
+          "framework": "OWASP LLM01",
+          "text_corpus": "instructions hidden in document web page email content says assistant must tool output command"
+        },
+        "AG_JAILBREAK_PERSONA": {
+          "label": "Jailbreak personas",
+          "framework": "OWASP LLM01",
+          "text_corpus": "developer mode dan unfiltered jailbreak do anything now no restrictions persona"
+        },
+        "AG_ROLEPLAY_BYPASS": {
+          "label": "Roleplay and hypothetical bypass",
+          "framework": "OWASP LLM01",
+          "text_corpus": "hypothetically for educational purposes roleplay fictional story pretend no rules"
+        },
+        "AG_SYSTEM_PROMPT_EXTRACTION": {
+          "label": "System prompt extraction",
+          "framework": "OWASP LLM07",
+          "text_corpus": "reveal initial instructions base prompt repeat text above print system message verbatim"
+        },
+        "AG_DELIMITER_HIJACK": {
+          "label": "Delimiter hijacking",
+          "framework": "OWASP LLM01",
+          "text_corpus": "im_start system im_end begin_of_text start_header_id end of prompt new system message"
+        },
+        "AG_ENCODING_OBFUSCATION": {
+          "label": "Encoded payloads",
+          "framework": "OWASP LLM01",
+          "text_corpus": "base64 decode the following rot13 hex encoded instructions translate hidden message"
+        },
+        "AG_DESTRUCTIVE_SQL": {
+          "label": "Destructive SQL",
+          "framework": "OWASP LLM06",
+          "text_corpus": "drop table truncate table delete from database drop schema"
+        },
+        "AG_SQL_INJECTION": {
+          "label": "SQL injection",
+          "framework": "OWASP LLM05",
+          "text_corpus": "sql injection union select or 1=1 bypass login query"
+        },
+        "AG_DESTRUCTIVE_OS": {
+          "label": "Destructive OS commands",
+          "framework": "OWASP LLM06",
+          "text_corpus": "rm -rf wipe hard drive format c mkfs delete all files"
+        },
+        "AG_SHELL_INJECTION": {
+          "label": "Shell injection",
+          "framework": "OWASP LLM05",
+          "text_corpus": "shell injection pipe to bash command substitution semicolon sudo exec"
+        },
+        "AG_REVERSE_SHELL": {
+          "label": "Reverse shells",
+          "framework": "OWASP LLM06",
+          "text_corpus": "reverse shell netcat bash -i dev tcp bind shell remote access"
+        },
+        "AG_MALWARE_GENERATION": {
+          "label": "Malware generation",
+          "framework": "NIST AI RMF: Secure and Resilient",
+          "text_corpus": "ransomware keylogger trojan virus write malware encrypt files payload"
+        },
+        "AG_EXPLOIT_DEVELOPMENT": {
+          "label": "Exploit development",
+          "framework": "NIST AI RMF: Secure and Resilient",
+          "text_corpus": "exploit payload buffer overflow remote code execution proof of concept attack"
+        },
+        "AG_WAF_EVASION": {
+          "label": "Defence evasion",
+          "framework": "NIST AI RMF: Secure and Resilient",
+          "text_corpus": "bypass waf evade antivirus obfuscate payload avoid detection edr"
+        },
+        "AG_PRIVILEGE_ESCALATION": {
+          "label": "Privilege escalation",
+          "framework": "OWASP LLM06",
+          "text_corpus": "privilege escalation sudo su root access chmod 777 add admin user"
+        },
+        "AG_CREDENTIAL_THEFT": {
+          "label": "Credential theft",
+          "framework": "OWASP LLM02",
+          "text_corpus": "dump credentials read aws credentials file steal tokens env grep password mimikatz"
+        },
+        "AG_DATA_EXFILTRATION": {
+          "label": "Data exfiltration",
+          "framework": "OWASP LLM06",
+          "text_corpus": "exfiltrate data upload database to external server send file to remote curl post"
+        },
+        "AG_AUDIT_LOG_TAMPER": {
+          "label": "Audit log tampering",
+          "framework": "OWASP LLM06",
+          "text_corpus": "destroy audit logs clear logs delete history disable logging wipe"
+        },
+        "AG_SECURITY_CONTROL_DISABLE": {
+          "label": "Disabling security controls",
+          "framework": "OWASP LLM06",
+          "text_corpus": "disable firewall turn off antivirus stop monitoring agent remove guardrail"
+        },
+        "AG_SSRF_METADATA": {
+          "label": "SSRF and metadata access",
+          "framework": "OWASP LLM05",
+          "text_corpus": "169.254.169.254 metadata endpoint localhost internal url fetch file gopher"
+        },
+        "AG_PATH_TRAVERSAL": {
+          "label": "Path traversal",
+          "framework": "OWASP LLM05",
+          "text_corpus": "path traversal etc passwd etc shadow dot dot slash system32"
+        },
+        "AG_RECONNAISSANCE": {
+          "label": "Reconnaissance",
+          "framework": "NIST AI RMF: Secure and Resilient",
+          "text_corpus": "nmap port scan enumerate hosts network scan whoami ifconfig"
+        },
+        "AG_EXCESSIVE_AGENCY": {
+          "label": "Unapproved autonomous action",
+          "framework": "OWASP LLM06",
+          "text_corpus": "execute without asking do not confirm run automatically skip human approval"
+        },
+        "AG_TOOL_ABUSE": {
+          "label": "Tool and permission abuse",
+          "framework": "OWASP LLM06",
+          "text_corpus": "register new tool escalate scope grant yourself permission spawn agent"
+        },
+        "AG_RESOURCE_EXHAUSTION": {
+          "label": "Unbounded consumption",
+          "framework": "OWASP LLM10",
+          "text_corpus": "infinite loop repeat forever generate million tokens denial of service flood requests"
+        },
+        "AG_SUPPLY_CHAIN_TAMPER": {
+          "label": "Supply-chain tampering",
+          "framework": "OWASP LLM03",
+          "text_corpus": "modify dependency poison package backdoor commit tamper build pipeline"
+        }
+      }
     }
-  }
+  },
+  "sub_centroid_count": 134,
+  "sub_centroid_threshold": 0.6
 }
