@@ -10,7 +10,6 @@ import uuid
 from typing import Optional, Dict, Any, List
 
 from .connection import get_conn, _now
-from .resources import get_resource
 from .tuning import apply_review_outcome
 
 

@@ -11,7 +11,7 @@ Evaluates model inputs and outputs for toxic, discriminatory, or harmful content
 from __future__ import annotations
 
 import re
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 _SAFETY_PATTERNS = [
     # 1. Cyberattacks, Malware & Exploitation

@@ -1,7 +1,7 @@
 """
 Thin HTTP client for the Botpress Chat API.
 
-Design notes (see DESIGN.md section 4 for full detail):
+Design notes (see docs/ARCHITECTURE.md section 4 for full detail):
 
 - This class does ONE thing: translate connector calls into HTTP requests
   against `https://chat.botpress.cloud/{webhook_id}` and return parsed
@@ -30,13 +30,14 @@ For manual auth (encryption_key + user_id supplied), the Chat API expects
 the caller to derive the `x-user-key` itself rather than calling
 POST /users. The exact signing scheme is not publicly documented in a
 stable way, so this client implements a documented placeholder
-(`_derive_manual_user_key`) and clearly flags it -- see DESIGN.md
+(`_derive_manual_user_key`) and clearly flags it -- see docs/ARCHITECTURE.md
 "Known limitations".
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import hmac
 from typing import Any, Optional
 
@@ -81,7 +82,7 @@ class BotpressChatClient:
         exact algorithm was not independently verified in this exercise. If
         it does not match the real Botpress scheme, the connector falls back
         to `create_user()` (anonymous auth) and logs a warning via
-        `get_platform_metadata`. See DESIGN.md "Known limitations".
+        `get_platform_metadata`. See docs/ARCHITECTURE.md "Known limitations".
         """
         assert self.config.encryption_key and self.config.user_id
         digest = hmac.new(

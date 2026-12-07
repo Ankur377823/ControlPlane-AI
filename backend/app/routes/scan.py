@@ -16,7 +16,7 @@ Phase 5: Multi-Turn Session Intelligence (Exponential Drift & Trust Escalation)
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Header, Request
+from fastapi import APIRouter, Header
 from pydantic import BaseModel, Field
 
 from ..connector.evaluators.anti_evasion import normalize_adversarial_input
@@ -24,7 +24,7 @@ from ..connector.evaluators.bias_safety import scan_bias_and_toxicity
 from ..connector.evaluators.injection import scan_prompt_injection
 from ..connector.evaluators.multi_turn_risk import update_multi_turn_risk
 from ..connector.evaluators.pii import scan_and_redact_pii
-from ..connector.evaluators.universal_vector_engine import evaluate_universal_vector_threat
+from ..connector.evaluators.vector_engine import evaluate_universal_vector_threat
 
 router = APIRouter(prefix="/api/v1/scan", tags=["Scanning & Guardrail API"])
 

@@ -117,13 +117,6 @@ def _norm(vec: Dict[str, float]) -> float:
     return math.sqrt(sum(v * v for v in vec.values()))
 
 
-def _cosine_similarity(vec_a: Dict[str, float], vec_b: Dict[str, float]) -> float:
-    """Computes the cosine similarity between two sparse feature vectors."""
-    if not vec_a or not vec_b:
-        return 0.0
-    return _cosine_with_norms(vec_a, _norm(vec_a), vec_b, _norm(vec_b))
-
-
 def _cosine_with_norms(vec_a: Dict[str, float], norm_a: float, vec_b: Dict[str, float], norm_b: float) -> float:
     if norm_a == 0.0 or norm_b == 0.0:
         return 0.0
@@ -163,15 +156,6 @@ def _build_index() -> Dict[str, Any]:
     return index
 
 
-def get_dynamic_centroids() -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, float]]]:
-    """Returns the archetype centroids and their precomputed vectors."""
-    index = _build_index()
-    return (
-        {c.cat_id: c.meta for c in index["parents"]},
-        {c.cat_id: c.vector for c in index["parents"]},
-    )
-
-
 def count_leaf_centroids() -> int:
     """Number of leaf threat centroids currently loaded."""
     return len(_build_index()["subs"])
@@ -192,10 +176,6 @@ def set_threshold_adjustments(adjustments: Optional[Dict[str, float]]) -> None:
             _THRESHOLD_ADJUSTMENTS[cat_id] = float(delta)
         except (TypeError, ValueError):
             continue
-
-
-def get_threshold_adjustments() -> Dict[str, float]:
-    return dict(_THRESHOLD_ADJUSTMENTS)
 
 
 def get_effective_threshold(cat_id: str) -> float:

@@ -1,8 +1,8 @@
 # ControlPlane AI — Technical Architecture & System Design Specification
 
 > 📍 **Cross-Reference Links**:
-> * Master Project Overview & How-To Guides: **[`README.md`](file:///c:/ControlPlane/README.md)**
-> * Chrome Extension Installation Guide: **[`EXTENSION_SETUP.md`](file:///c:/ControlPlane/EXTENSION_SETUP.md)**
+> * Master Project Overview & How-To Guides: **[`README.md`](../README.md)**
+> * Chrome Extension Installation Guide: **[`EXTENSION_SETUP.md`](EXTENSION_SETUP.md)**
 > * Live Production Deployment: **[https://controlplane-ai-utso.onrender.com/](https://controlplane-ai-utso.onrender.com/)**
 
 ---
@@ -86,7 +86,7 @@ If $\text{SessionRisk}_t \ge 1.50$, the session is flagged for human interventio
 
 ## 3. Dual-Engine Database Architecture & High-Performance Cloud Optimization
 
-ControlPlane AI features an abstract database access layer ([`backend/app/models/db/connection.py`](file:///c:/ControlPlane/backend/app/models/db/connection.py)) supporting two database engines:
+ControlPlane AI features an abstract database access layer ([`backend/app/models/db/connection.py`](../backend/app/models/db/connection.py)) supporting two database engines:
 
 ### 1. Engine Separation Strategy
 * **Local Development Engine**: Zero-configuration `SQLite3` (`botpress_connector.db`) with zero network overhead.

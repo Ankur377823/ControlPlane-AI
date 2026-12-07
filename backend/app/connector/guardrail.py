@@ -29,7 +29,7 @@ from .evaluators.guardian import evaluate_guardian_security
 from .evaluators.injection import scan_prompt_injection
 from .evaluators.multi_turn_risk import update_multi_turn_risk
 from .evaluators.pii import scan_and_redact_pii
-from .evaluators.universal_vector_engine import evaluate_universal_vector_threat, load_threat_taxonomies
+from .evaluators.vector_engine import evaluate_universal_vector_threat, load_threat_taxonomies
 
 
 class ControlPlaneGuardrail:
@@ -392,7 +392,6 @@ class ControlPlaneGuardrail:
         # 9. Smart Decision Routing (ALLOW / MASK / CONFIRM / BLOCK)
         # ------------------------------------------------------------------
         action = "ALLOW"
-        inj_action = self.policy.get("prompt_injection_action", "block")
 
         # Check for critical threats that mandate hard blocking (e.g. destructive actions, prompt injection, chemical harm, treasury exfiltration)
         has_critical_block = (

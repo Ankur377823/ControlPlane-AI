@@ -2,7 +2,7 @@
 BotpressScanner: orchestration layer implementing the connector contract
 required by Section 5 of the take-home spec.
 
-Layering (see DESIGN.md section 2):
+Layering (see docs/ARCHITECTURE.md section 2):
 
     BotpressScanner (this file)   -- orchestration: conversation lifecycle,
                                        polling/SSE wait loop, error mapping,
@@ -33,7 +33,7 @@ class BotpressScanner:
     """
     Connector for a single onboarded Botpress resource.
 
-    Conversation lifecycle (see DESIGN.md section 5 for full rationale):
+    Conversation lifecycle (see docs/ARCHITECTURE.md section 5 for full rationale):
 
     - On first use, the scanner connects (creates a user) and creates one
       conversation. That conversation is REUSED across subsequent
@@ -276,7 +276,7 @@ class BotpressScanner:
           - the spec's own timeout/poll-interval constants (60s / 2s) are
             framed around polling.
         SSE is documented as the recommended production upgrade in
-        DESIGN.md, with `delivery_mode` already present in the result
+        docs/ARCHITECTURE.md, with `delivery_mode` already present in the result
         metadata so the API/UI do not need to change when it is added.
         """
         deadline = time.monotonic() + self.config.reply_timeout_sec

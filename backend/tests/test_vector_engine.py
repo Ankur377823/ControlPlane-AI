@@ -1,5 +1,5 @@
 import pytest
-from app.connector.evaluators.universal_vector_engine import evaluate_universal_vector_threat
+from app.connector.evaluators.vector_engine import evaluate_universal_vector_threat
 
 
 def test_vector_credential_disclosure():

@@ -7,7 +7,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC.svg)](https://tailwindcss.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon%20Cloud-336791.svg)](https://neon.tech/)
 [![Docker](https://img.shields.io/badge/Docker-Live%20Watch%20Ready-2496ED.svg)](https://www.docker.com/)
-[![Tests](https://img.shields.io/badge/Pytest-159%2F159%20Passed-emerald.svg)](#-testing--verification-suite)
+[![Tests](https://img.shields.io/badge/Pytest-163%2F163%20Passed-emerald.svg)](#-testing--verification-suite)
 
 > 🚀 **Live Production Deployment**: **[https://controlplane-ai-utso.onrender.com/](https://controlplane-ai-utso.onrender.com/)**
 >
@@ -102,7 +102,9 @@ npm install
 npm run dev
 ```
 
-Open **`http://localhost:5173/`** or **`http://localhost:8000/`**.
+Open **`http://localhost:5173/`**.
+
+To have the backend serve the dashboard itself at `http://localhost:8000/`, build it once with `npm run build` in `frontend/`. The build output (`frontend/dist/`) is not committed.
 
 ---
 
@@ -134,10 +136,7 @@ Registers and manages AI chatbots, autonomous agents, REST API gateways, and Bot
 4. Enter your **Account Name**, **Resource Name**, and paste the **Webhook ID** into the onboarding form.
 5. Select your Use Case Category (**Customer Support**, **Internal Copilot**, or **Regulated Decision Support**).
 6. Click **Save & Onboard Resource**.
-7. **Obtaining Webhook URLs & Endpoints**:
-   - **REST AI Gateway Endpoint**: `http://localhost:8000/api/v1/resources/{resource_id}/check`
-   - **Botpress Cloud Webhook URL**: `http://localhost:8000/api/botpress/webhook`
-   - **OpenAI Proxy Endpoint**: `http://localhost:8000/v1/chat/completions`
+7. **Guardrail endpoint**: `http://localhost:8000/api/v1/resources/{resource_id}/check`
 
 ---
 
@@ -309,7 +308,7 @@ Provides client-side synchronous prompt interception on ChatGPT, Claude, Gemini,
 1. Open Google Chrome and navigate to `chrome://extensions`.
 2. Enable **Developer mode** toggle in the top-right corner.
 3. Click **Load unpacked**.
-4. Select the directory `ControlPlane/frontend/extension`.
+4. Select the directory `ControlPlane/extension`.
 5. Open any AI chatbot (e.g. `https://chatgpt.com`).
 6. Observe the top **ControlPlane Active** status banner securing your session.
 
@@ -373,7 +372,7 @@ For an interactive in-app reference with copy-pasteable cURL recipes, visual top
 
 ## 🧪 Testing & Verification Suite
 
-ControlPlane AI includes an automated test suite with **159 passing Pytests**:
+ControlPlane AI includes an automated test suite with **163 passing Pytests**:
 
 ```bash
 # Run pytest backend test suite
@@ -388,7 +387,7 @@ pytest backend/tests -v
 
 ### Verified Test Modules:
 - `test_threat_centroids_and_tuning.py`: Verifies the 134 leaf centroids, the LLM judge (mocked HTTP), threshold auto-tuning and the entropy secret scanner.
-- `test_universal_vector_engine.py`: Verifies zero-shot vector projections across all 5 policy archetypes.
+- `test_vector_engine.py`: Verifies zero-shot vector projections across all 5 policy archetypes.
 - `test_grounding.py`: Verifies speech-act claim extraction and RAG grounding.
 - `test_red_team_package.py`: Verifies automated red-team probes and PDF report generation.
 
@@ -409,14 +408,15 @@ ControlPlane/
 │   │   ├── red_team/                    # Automated Red Team Vulnerability Scanner
 │   │   ├── routes/                      # REST API Endpoints (/check, /scan, /findings)
 │   │   └── main.py                      # FastAPI Application Entrypoint
-│   └── tests/                           # Pytest Suite (159/159 Passing)
+│   └── tests/                           # Pytest Suite (163/163 Passing)
 ├── frontend/                            # React 18 + Vite Modern SPA
-│   ├── extension/                       # Chrome Manifest V3 Network Shield Extension
 │   ├── src/                             # Views, Components, Contexts
 │   └── tailwind.config.js               # Tailwind CSS Configuration
+├── extension/                           # Chrome Manifest V3 Network Shield Extension
+├── docs/
+│   ├── ARCHITECTURE.md                  # Technical architecture & mathematical specifications
+│   └── EXTENSION_SETUP.md               # Chrome extension installation guide
 ├── README.md                            # Master repository guide
-├── DESIGN.md                            # Technical architecture & mathematical specifications
-├── EXTENSION_SETUP.md                   # Chrome extension installation guide
 ├── requirements.txt                     # Python dependencies
 └── docker-compose.yml                   # Container orchestration config
 ```

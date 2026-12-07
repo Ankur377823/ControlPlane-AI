@@ -9,7 +9,7 @@ Learned threshold adjustments are also cleared between tests.
 
 import pytest
 
-from app.connector.evaluators import ai_judge, universal_vector_engine
+from app.connector.evaluators import ai_judge, vector_engine
 
 
 def pytest_configure(config):
@@ -25,6 +25,6 @@ def _offline_judge(request, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _reset_threshold_adjustments():
-    universal_vector_engine.set_threshold_adjustments({})
+    vector_engine.set_threshold_adjustments({})
     yield
-    universal_vector_engine.set_threshold_adjustments({})
+    vector_engine.set_threshold_adjustments({})

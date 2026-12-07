@@ -265,6 +265,8 @@ def test_list_and_filter_findings(client):
 
     # Filter by source
     endpoint_findings = client.get("/api/v1/findings?source=Endpoint").json()
-    assert all(f["source"].lower() in ("endpoint", "browser extension", "endpoint ai") for f in endpoint_findings)
+    # The "Endpoint" filter groups every browser-side source, including the seeded sample events.
+    endpoint_markers = ("endpoint", "extension", "browser", "chatgpt", "claude")
+    assert all(any(m in f["source"].lower() for m in endpoint_markers) for f in endpoint_findings)
 
 

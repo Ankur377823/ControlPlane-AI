@@ -1,8 +1,8 @@
 # ControlPlane AI — Chrome Extension Setup & Installation Guide
 
 > 📍 **Cross-Reference Links**:
-> * Master Project Overview: **[`README.md`](file:///c:/ControlPlane/README.md)**
-> * Technical Architecture: **[`DESIGN.md`](file:///c:/ControlPlane/DESIGN.md)**
+> * Master Project Overview: **[`README.md`](../README.md)**
+> * Technical Architecture: **[`ARCHITECTURE.md`](ARCHITECTURE.md)**
 > * Live Production Deployment: **[https://controlplane-ai-utso.onrender.com/](https://controlplane-ai-utso.onrender.com/)**
 
 This guide describes step-by-step how to install, configure, auto-enroll, and test the **ControlPlane AI Network Shield & Guardrail Extension** on your local browser.
@@ -11,7 +11,7 @@ This guide describes step-by-step how to install, configure, auto-enroll, and te
 
 ## 🔌 1. Installation Instructions
 
-The Chrome Extension is pre-packaged inside this repository in the `frontend/extension/` directory.
+The Chrome Extension is pre-packaged inside this repository in the `extension/` directory.
 
 ### Step-by-Step Installation:
 1. Open your Google Chrome browser.

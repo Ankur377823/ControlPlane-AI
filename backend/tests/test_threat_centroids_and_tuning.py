@@ -10,7 +10,7 @@ import pytest
 import respx
 from fastapi.testclient import TestClient
 
-from app.connector.evaluators import ai_judge, universal_vector_engine as engine
+from app.connector.evaluators import ai_judge, vector_engine as engine
 from app.connector.evaluators.pii import calculate_shannon_entropy, is_high_entropy_secret, scan_and_redact_pii
 from app.connector.guardrail import ControlPlaneGuardrail
 from app.main import app

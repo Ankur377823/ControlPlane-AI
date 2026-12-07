@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, HTTPException, Request, Depends
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from ..connector.evaluators.guardian import (

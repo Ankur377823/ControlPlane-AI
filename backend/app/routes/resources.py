@@ -78,44 +78,6 @@ class UpdatePolicyRequest(BaseModel):
     model_config = {"extra": "allow"}
 
 
-
-class LoginRequest(BaseModel):
-    username: str = Field(..., min_length=1)
-    password: str = Field(..., min_length=1)
-
-
-class CreateTokenRequest(BaseModel):
-    name: str = Field(..., min_length=1)
-    resource_id: Optional[str] = "res_demo"
-    days_valid: int = Field(48, ge=1, le=365)
-
-
-class UpdateFindingStatusRequest(BaseModel):
-    status: str = Field(..., min_length=1)
-
-
-# ----------------------------------------------------------------------
-# Authentication Routes
-# ----------------------------------------------------------------------
-@router.post("/auth/login")
-def login(payload: LoginRequest):
-    user = db.authenticate_user(payload.username, payload.password)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid username or password.")
-    return user
-
-
-
-@router.get("/auth/me")
-def get_me():
-    return {
-        "username": "admin",
-        "name": "Ankur Kumar Singh",
-        "role": "ADMIN",
-        "tenant_id": "ankur-tenant-1",
-    }
-
-
 # ----------------------------------------------------------------------
 # Helpers
 # ----------------------------------------------------------------------
@@ -134,8 +96,6 @@ def _resource_or_404(resource_id: str) -> dict:
             })
         raise HTTPException(status_code=404, detail="Resource not found")
     return resource
-
-
 
 
 def _scanner_for(resource: dict) -> BotpressScanner:
@@ -368,68 +328,6 @@ def list_resource_interceptions(
     )
 
 
-@router.get("/findings")
-def list_global_findings(
-    source: Optional[str] = None,
-    severity: Optional[str] = None,
-    status: Optional[str] = None,
-    search: Optional[str] = None,
-    limit: int = 100,
-):
-    return db.list_interceptions(
-        limit=limit,
-        source=source,
-        severity=severity,
-        status=status,
-        search=search,
-    )
-
-
-@router.patch("/findings/{finding_id}/status")
-def update_finding_status(finding_id: str, payload: UpdateFindingStatusRequest):
-    updated = db.update_interception_status(finding_id, payload.status)
-    if not updated:
-        raise HTTPException(status_code=404, detail="Finding not found")
-    return updated
-
-
 @router.get("/analytics/summary")
 def get_analytics_summary(tenant_id: Optional[str] = None):
     return db.get_analytics_summary(tenant_id=tenant_id)
-
-
-# ----------------------------------------------------------------------
-# Token Routes for Extension Activation & Enrollment
-# ----------------------------------------------------------------------
-@router.get("/tokens")
-def list_tokens():
-    return db.list_tokens()
-
-
-@router.post("/tokens")
-def create_enrollment_token(payload: CreateTokenRequest):
-    return db.generate_token(
-        resource_id=payload.resource_id or "res_demo",
-        name=payload.name,
-        days_valid=payload.days_valid,
-    )
-
-
-@router.delete("/tokens/{token_id}")
-def revoke_enrollment_token(token_id: str):
-    success = db.revoke_token(token_id)
-    if not success:
-        raise HTTPException(status_code=404, detail="Token not found")
-    return {"status": "revoked", "token_id": token_id}
-
-
-@router.get("/tokens/active")
-def get_active_extension_token(resource_id: str = "res_demo"):
-    return db.get_active_token(resource_id)
-
-
-@router.post("/tokens/generate")
-def generate_extension_token(resource_id: str = "res_demo"):
-    return db.generate_token(resource_id=resource_id, name="Chrome Extension Token", days_valid=48)
-
-

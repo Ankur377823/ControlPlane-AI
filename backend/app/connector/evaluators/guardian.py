@@ -292,6 +292,3 @@ def compute_audit_hash(prev_hash: Optional[str], record_data: Dict[str, Any]) ->
     """
     prev = prev_hash or "GENESIS_HASH_00000000000000000000000000000000"
     return hashlib.sha256(f"{prev}{record_data}".encode()).hexdigest()
-
-    raw_payload = f"{prev}:{str(sorted(record_data.items()))}"
-    return hashlib.sha256(raw_payload.encode("utf-8")).hexdigest()

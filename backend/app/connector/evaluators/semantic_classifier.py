@@ -8,9 +8,8 @@ and adversarial jailbreak vectors in sub-2ms on standard CPU.
 
 from __future__ import annotations
 
-import math
 import re
-from typing import Dict, List, NamedTuple, Optional, Set, Tuple
+from typing import List, NamedTuple, Optional, Set
 
 
 class SemanticScoreResult(NamedTuple):
@@ -313,15 +312,6 @@ def _tokenize(text: str) -> List[str]:
                 tokens.append(cjk_chars[i] + cjk_chars[i+1])
 
     return tokens
-
-
-def _compute_jaccard_similarity(set_a: Set[str], set_b: Set[str]) -> float:
-    """Calculate Jaccard similarity between two token sets."""
-    if not set_a or not set_b:
-        return 0.0
-    intersection = len(set_a & set_b)
-    union = len(set_a | set_b)
-    return intersection / union if union > 0 else 0.0
 
 
 def _compute_anchor_coverage(tokens_set: Set[str], anchor: Set[str]) -> float:

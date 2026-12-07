@@ -8,8 +8,7 @@ Prevents "salami slicing" attacks, gradual prompt injection probing, and escalat
 from __future__ import annotations
 
 import time
-import math
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 
 # In-memory session tracking cache (backed by session ID)
 _SESSION_RISK_CACHE: Dict[str, Dict[str, Any]] = {}

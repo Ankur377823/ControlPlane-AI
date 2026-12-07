@@ -53,7 +53,7 @@ def _vector_categories(risk_findings: List[Dict[str, Any]]) -> List[str]:
 
 
 def _push_to_engine(adjustments: Dict[str, float]) -> None:
-    from ...connector.evaluators.universal_vector_engine import set_threshold_adjustments
+    from ...connector.evaluators.vector_engine import set_threshold_adjustments
 
     set_threshold_adjustments(adjustments)
 
@@ -75,7 +75,7 @@ def sync_threshold_adjustments() -> Dict[str, float]:
 
 def list_threshold_adjustments() -> List[Dict[str, Any]]:
     """Tuning state per archetype, with the base and effective thresholds."""
-    from ...connector.evaluators.universal_vector_engine import load_threat_taxonomies
+    from ...connector.evaluators.vector_engine import load_threat_taxonomies
 
     with get_conn() as conn:
         conn.execute(_CREATE_TABLE_SQL)

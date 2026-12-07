@@ -38,7 +38,7 @@ from .routes.resources import router as resources_router
 from .routes.tokens import router as tokens_router
 
 
-from .routes.guardian_api import router as guardian_router
+from .routes.guardian import router as guardian_router
 from .routes.scan import router as scan_router
 
 
