@@ -4,7 +4,7 @@ Guardrail real-time evaluation routes for ControlPlane AI.
 
 from __future__ import annotations
 
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 
 from fastapi import APIRouter, HTTPException, Header, Query
 from pydantic import BaseModel, Field
@@ -20,8 +20,14 @@ class CheckRequest(BaseModel):
     raw_response: Optional[str] = None
     session_id: Optional[str] = None
     tool_call: Optional[Dict[str, Any]] = None
+    # Earlier tool calls in this agent session, e.g. [{"name": "read_file"}];
+    # needed for compound-chain (read -> exfiltrate) detection.
+    tool_history: Optional[List[Dict[str, Any]]] = None
+    # Reference documents the response is grounded against.
+    context_docs: Optional[List[str]] = None
     source: Optional[str] = None
     device_id: Optional[str] = None
+    tenant_id: Optional[str] = None
 
 
 @router.post("/{resource_id}/check")
@@ -34,7 +40,7 @@ def check_guardrail(
     authorization: Optional[str] = Header(None, alias="Authorization"),
     tenant_id: Optional[str] = Query(None),
 ):
-    active_tenant = tenant_id or x_tenant_id or "ankur-tenant-1"
+    active_tenant = tenant_id or x_tenant_id or payload.tenant_id or "ankur-tenant-1"
     active_source = payload.source or x_source or "Browser Extension"
     active_device_id = payload.device_id or x_device_id
 
@@ -70,7 +76,14 @@ def check_guardrail(
 
     policy = db.get_policy_for_resource(resource_id)
     guardrail = ControlPlaneGuardrail(policy)
-    eval_result = guardrail.evaluate(payload.user_prompt, payload.raw_response, payload.tool_call)
+    eval_result = guardrail.evaluate(
+        user_prompt=payload.user_prompt,
+        raw_response=payload.raw_response,
+        tool_call=payload.tool_call,
+        context_docs=payload.context_docs,
+        session_id=payload.session_id,
+        tool_history=payload.tool_history,
+    )
 
     # Log interception to DB
     intercept = db.log_interception(
@@ -112,6 +125,9 @@ def check_guardrail(
         },
         "triggered_rules": eval_result["triggered_rules"],
         "risk_findings": eval_result["risk_findings"],
+        "grounding_details": eval_result.get("grounding_details"),
+        "session_telemetry": eval_result.get("session_telemetry"),
+        "ai_judge_verdict": eval_result.get("ai_judge_verdict"),
         "policy_applied": eval_result["policy_applied"],
     }
 

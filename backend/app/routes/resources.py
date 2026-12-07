@@ -8,7 +8,7 @@ Routes:
   POST   /api/v1/resources/{id}/validate    - run validate_target()
   POST   /api/v1/resources/{id}/scan        - run execute_test() for each prompt
   GET    /api/v1/resources/{id}/scans       - list past scan results
-  POST   /api/v1/resources/{id}/check       - real-time guardrail check (P, $, R)
+  (POST  /api/v1/resources/{id}/check is defined in routes/guardrail.py)
   GET    /api/v1/resources/{id}/policy      - get guardrail policy
   PUT    /api/v1/resources/{id}/policy      - update guardrail policy
   GET    /api/v1/resources/{id}/interceptions - list live interception logs
@@ -23,7 +23,6 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from ..connector import BotpressScanner
-from ..connector.guardrail import ControlPlaneGuardrail
 from ..red_team.evaluator import evaluate_red_team_response
 from ..models import db
 
@@ -63,18 +62,6 @@ class AdhocScanRequest(BaseModel):
     resource_name: Optional[str] = "Custom Webhook Target"
     prompts: list[PromptItem]
     reset_conversation: bool = True
-
-
-class CheckRequest(BaseModel):
-    user_prompt: str = Field(..., min_length=1)
-    raw_response: Optional[str] = None
-    tool_call: Optional[dict] = None
-    context_docs: Optional[list[str]] = None
-    session_id: Optional[str] = None
-    tool_history: Optional[list[dict]] = None
-    source: Optional[str] = "Endpoint"
-    tenant_id: Optional[str] = "ankur-tenant-1"
-
 
 
 class UpdatePolicyRequest(BaseModel):
@@ -344,69 +331,9 @@ def list_scans(resource_id: str):
 
 
 # ----------------------------------------------------------------------
-# Real-Time Guardrail & Governance Routes
+# Governance Routes
+# (POST /resources/{id}/check lives in routes/guardrail.py)
 # ----------------------------------------------------------------------
-@router.post("/resources/{resource_id}/check")
-def check_guardrail(resource_id: str, payload: CheckRequest):
-    resource = _resource_or_404(resource_id)
-    policy = db.get_policy_for_resource(resource_id)
-
-    guardrail = ControlPlaneGuardrail(policy)
-    eval_result = guardrail.evaluate(
-        user_prompt=payload.user_prompt,
-        raw_response=payload.raw_response,
-        tool_call=payload.tool_call,
-        context_docs=payload.context_docs,
-        session_id=payload.session_id,
-        tool_history=payload.tool_history,
-    )
-
-    # Persist interception event & risk findings to database
-    intercept = db.log_interception(
-        resource_id=resource_id,
-        user_prompt=payload.user_prompt,
-        raw_response=payload.raw_response,
-        sanitized_prompt=eval_result["sanitized_prompt"],
-        sanitized_response=eval_result["sanitized_response"],
-        action=eval_result["action"],
-        enforcement_mode=eval_result["enforcement_mode"],
-        latency_ms=eval_result["latency_ms"],
-        performance_score=eval_result["performance_score"],
-        cost_score=eval_result["cost_score"],
-        responsibility_score=eval_result["responsibility_score"],
-        triggered_rules=eval_result["triggered_rules"],
-        risk_findings=eval_result["risk_findings"],
-        source=payload.source or "Endpoint",
-        session_id=payload.session_id,
-        tenant_id=payload.tenant_id or "ankur-tenant-1",
-    )
-
-
-    return {
-        "interception_id": intercept["id"],
-        "resource_id": resource_id,
-        "action": eval_result["action"],
-        "enforcement_mode": eval_result["enforcement_mode"],
-        "user_prompt": eval_result["user_prompt"],
-        "raw_response": eval_result["raw_response"],
-        "sanitized_prompt": eval_result["sanitized_prompt"],
-        "sanitized_response": eval_result["sanitized_response"],
-        "latency_ms": eval_result["latency_ms"],
-        "scores": {
-            "performance_p": eval_result["performance_score"],
-            "cost_dollars": eval_result["cost_score"],
-            "responsibility_r": eval_result["responsibility_score"],
-        },
-        "triggered_rules": eval_result["triggered_rules"],
-        "risk_findings": eval_result["risk_findings"],
-        "grounding_details": eval_result.get("grounding_details"),
-        "session_telemetry": eval_result.get("session_telemetry"),
-        "ai_judge_verdict": eval_result.get("ai_judge_verdict"),
-        "policy_applied": eval_result["policy_applied"],
-    }
-
-
-
 @router.get("/resources/{resource_id}/policy")
 def get_resource_policy(resource_id: str):
     _resource_or_404(resource_id)

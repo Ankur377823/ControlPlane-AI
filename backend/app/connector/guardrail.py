@@ -59,7 +59,7 @@ class ControlPlaneGuardrail:
         tool_call: Optional[Dict[str, Any]] = None,
         context_docs: Optional[List[str]] = None,
         session_id: Optional[str] = None,
-        tool_history: Optional[List[str]] = None,
+        tool_history: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         Executes end-to-end evaluation across input prompts, tool calls, and model outputs.
