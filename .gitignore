@@ -13,3 +13,7 @@ frontend/node_modules/
 
 # Build output
 frontend/dist/
+
+# Personal interview notes
+PROJECT_EXPLAINED.md
+PROJECT_EXPLAINED.pdf
